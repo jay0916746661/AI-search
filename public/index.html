@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gemini / Claude Code 追蹤台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="eyebrow">AI SIGNAL BOARD</p>
+          <h1>Gemini / Claude Code 追蹤台</h1>
+          <p class="muted">
+            幫你集中追蹤 Gemini、Claude Code、MCP、API 與實作工作流，不再被泛 AI 資訊洗版。
+          </p>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>關鍵字</h2>
+            <button id="reset-keywords" class="ghost">重設</button>
+          </div>
+          <form id="keyword-form" class="keyword-form">
+            <input
+              id="keyword-input"
+              type="text"
+              placeholder="例如: gemini, claude code, mcp, api"
+            />
+            <button type="submit">加入</button>
+          </form>
+          <div id="keyword-list" class="chip-wrap"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>來源</h2>
+            <span id="source-count" class="tiny"></span>
+          </div>
+          <div id="source-list" class="source-list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>分享</h2>
+          </div>
+          <div id="share-list" class="share-list">
+            <p class="muted">載入可存取網址中...</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>自訂來源</h2>
+          </div>
+          <form id="custom-source-form" class="stack-form">
+            <input id="custom-name" type="text" placeholder="來源名稱" />
+            <input id="custom-url" type="url" placeholder="YouTube 頻道 / RSS / blog 網址" />
+            <button type="submit">加入自訂來源</button>
+          </form>
+        </section>
+
+        <section class="panel compact">
+          <label class="tiny" for="per-source-limit">每個來源抓取篇數</label>
+          <input id="per-source-limit" type="range" min="3" max="10" value="5" />
+          <div class="slider-row">
+            <span>精簡</span>
+            <strong id="per-source-value">5</strong>
+            <span>多一點</span>
+          </div>
+          <button id="crawl-button" class="primary">開始爬取</button>
+        </section>
+      </aside>
+
+      <main class="content">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Focus</p>
+            <h2>把 Gemini 與 Claude Code 變成你的固定技術雷達</h2>
+          </div>
+          <div id="status-badge" class="status">等待抓取</div>
+        </section>
+
+        <section id="stats-grid" class="stats-grid"></section>
+
+        <section class="workspace">
+          <div class="results-panel">
+            <div class="panel-head sticky-head">
+              <h2>情報清單</h2>
+              <div class="result-head-actions">
+                <button id="translate-all-button" class="ghost action-button">整批翻中文</button>
+                <span id="result-meta" class="tiny"></span>
+              </div>
+            </div>
+            <div id="results" class="results"></div>
+          </div>
+
+          <div class="detail-panel">
+            <div class="panel-head sticky-head">
+              <h2>內容細節</h2>
+            </div>
+            <div id="detail" class="detail empty">
+              選一篇內容後，這裡會顯示來源、摘要、分數與可直接閱讀的原文連結。
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+  </html>
