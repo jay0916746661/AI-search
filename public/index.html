@@ -16,10 +16,10 @@
     <div class="shell">
       <aside class="sidebar">
         <div class="brand">
-          <p class="eyebrow">AI SIGNAL BOARD</p>
+          <p class="eyebrow">DEV TOOL BOARD</p>
           <h1>Gemini / Claude Code 追蹤台</h1>
           <p class="muted">
-            幫你集中追蹤 Gemini、Claude Code、MCP、API 與實作工作流，不再被泛 AI 資訊洗版。
+            幫你集中找可直接使用的 GitHub 開源工具、設定教學、語法與 API 範例，不再被泛 AI 資訊洗版。
           </p>
         </div>
 
@@ -32,7 +32,7 @@
             <input
               id="keyword-input"
               type="text"
-              placeholder="例如: gemini, claude code, mcp, api"
+              placeholder="例如: gemini cli, claude code, setup, config"
             />
             <button type="submit">加入</button>
           </form>
@@ -83,9 +83,25 @@
         <section class="hero">
           <div>
             <p class="eyebrow">Focus</p>
-            <h2>把 Gemini 與 Claude Code 變成你的固定技術雷達</h2>
+            <h2>把 GitHub 工具、設定教學與語法文件變成你的固定工具箱</h2>
           </div>
           <div id="status-badge" class="status">等待抓取</div>
+        </section>
+
+        <section class="recommend-panel">
+          <div class="panel-head">
+            <h2>適合你的現成工具</h2>
+            <span class="tiny">先挑能真的開始用的</span>
+          </div>
+          <div id="recommend-grid" class="recommend-grid"></div>
+        </section>
+
+        <section class="plan-panel">
+          <div class="panel-head">
+            <h2>14 天學習表</h2>
+            <span class="tiny">每天只做一件事</span>
+          </div>
+          <div id="plan-grid" class="plan-grid"></div>
         </section>
 
         <section id="stats-grid" class="stats-grid"></section>

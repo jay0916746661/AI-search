@@ -3,13 +3,181 @@ const state = {
   accessUrls: [],
   customSources: [],
   selectedSourceIds: new Set(),
-  keywords: ["gemini", "claude code", "mcp", "api", "workflow"],
+  keywords: ["gemini cli", "claude code", "setup", "config", "example"],
   items: [],
   generatedAt: "",
   activeItemId: null,
   translations: {},
   listTranslated: false
 };
+
+const RECOMMENDATIONS = [
+  {
+    name: "Activepieces",
+    url: "https://github.com/activepieces/activepieces",
+    tier: "最適合先開始",
+    fit: "快速把排程、通知、資料整合做起來",
+    stack: "TypeScript / Docker",
+    note: "你現在最需要的是少卡住、快落地，這個最容易真的開始用。"
+  },
+  {
+    name: "Vikunja",
+    url: "https://github.com/go-vikunja/vikunja",
+    tier: "第二個適合",
+    fit: "把任務、日程和 daily control center 接住",
+    stack: "Go / Vue / Docker",
+    note: "適合當你的主控台，跟自動化工具搭配很順。"
+  },
+  {
+    name: "wger",
+    url: "https://github.com/wger-project/wger",
+    tier: "生活補位",
+    fit: "追蹤訓練、體重、營養與健康節奏",
+    stack: "Python / Django / Docker",
+    note: "把生活狀態也收進系統裡，但優先度低於前兩個。"
+  },
+  {
+    name: "n8n",
+    url: "https://github.com/n8n-io/n8n",
+    tier: "進階自動化",
+    fit: "強大工作流、自定 code 節點、生態完整",
+    stack: "TypeScript / Node.js / Docker",
+    note: "很強，但比 Activepieces 重，容易先研究太久。"
+  },
+  {
+    name: "OpenClaw",
+    url: "https://github.com/openclaw/openclaw",
+    tier: "真正代理核心",
+    fit: "偏個人 AI agent 與多通訊平台整合",
+    stack: "多模組 / Agent runtime",
+    note: "更接近你想像中的代理人，但上手門檻更高。"
+  },
+  {
+    name: "Cal.diy",
+    url: "https://github.com/calcom/cal.diy",
+    tier: "排程預約",
+    fit: "做可自架的預約與時段安排",
+    stack: "TypeScript / Next.js",
+    note: "當你開始需要正式安排時間和對外排程時很有用。"
+  },
+  {
+    name: "AppFlowy",
+    url: "https://github.com/AppFlowy-IO/AppFlowy",
+    tier: "知識庫與任務",
+    fit: "AI 筆記、知識整理與任務放在一起",
+    stack: "Flutter / Rust",
+    note: "像 Notion 替代，但不是你現在最急的第一步。"
+  },
+  {
+    name: "MuseScore + Sonic Pi",
+    url: "https://github.com/musescore/MuseScore",
+    tier: "音樂成長",
+    fit: "樂譜管理、練習與程式化音樂創作",
+    stack: "C++ / Ruby",
+    note: "只有當你想把音樂也整合進日常系統時再優先。"
+  }
+];
+
+const LEARNING_PLAN = [
+  {
+    day: "Day 1",
+    tool: "Activepieces",
+    title: "裝起來並跑第一個 flow",
+    outcome: "能成功登入或啟動本機環境，建立一個最簡單的 manual trigger。",
+    minimum: "只要看到 flow 可以被建立並手動執行就算完成。"
+  },
+  {
+    day: "Day 2",
+    tool: "Activepieces",
+    title: "做一個每日提醒",
+    outcome: "建立每天固定時間提醒你的流程。",
+    minimum: "先做到排程觸發，不一定要通知很漂亮。"
+  },
+  {
+    day: "Day 3",
+    tool: "Activepieces",
+    title: "串一個你真的會用的通知出口",
+    outcome: "接 Telegram、Email 或 Discord 任一個，讓提醒真的送到你面前。",
+    minimum: "測試訊息送成功一次。"
+  },
+  {
+    day: "Day 4",
+    tool: "Vikunja",
+    title: "建立你的主控任務板",
+    outcome: "做出 3 個清單：今天、這週、之後。",
+    minimum: "至少把你腦中的雜事倒進去 10 筆。"
+  },
+  {
+    day: "Day 5",
+    tool: "Vikunja",
+    title: "把每天會做的事做成固定模板",
+    outcome: "建立重複任務或固定流程。",
+    minimum: "先做 3 個每天或每週重複任務。"
+  },
+  {
+    day: "Day 6",
+    tool: "Activepieces + Vikunja",
+    title: "把提醒接到任務",
+    outcome: "讓 Activepieces 在特定時間建立任務或提醒你清任務。",
+    minimum: "做到任一方向就好：建立任務或提醒任務。"
+  },
+  {
+    day: "Day 7",
+    tool: "回顧日",
+    title: "整理第一週卡點",
+    outcome: "寫下 3 個最卡的地方和 3 個最有幫助的地方。",
+    minimum: "至少留一份短筆記，不要只靠記憶。"
+  },
+  {
+    day: "Day 8",
+    tool: "wger",
+    title: "建立健康追蹤基礎",
+    outcome: "開始記錄體重、運動或飲食其中一項。",
+    minimum: "先固定只追一個數字。"
+  },
+  {
+    day: "Day 9",
+    tool: "wger",
+    title: "做一個可持續的最小記錄流程",
+    outcome: "定義你每天花 2 分鐘就能完成的健康記錄步驟。",
+    minimum: "不要追太多，只選最容易維持的一件。"
+  },
+  {
+    day: "Day 10",
+    tool: "Activepieces + wger",
+    title: "做健康提醒",
+    outcome: "讓系統提醒你運動、喝水或記錄體重。",
+    minimum: "一個固定時段提醒就夠。"
+  },
+  {
+    day: "Day 11",
+    tool: "GitHub 工具台",
+    title: "收藏 5 個你真的想試的 repo",
+    outcome: "從目前面板挑 5 個專案，分成立刻試、之後試。",
+    minimum: "至少挑出 2 個，不要無限收藏。"
+  },
+  {
+    day: "Day 12",
+    tool: "Claude Code / Gemini",
+    title: "照官方文件跑一個 quickstart",
+    outcome: "至少成功打一個 API request 或一個 CLI 指令。",
+    minimum: "畫面上出現正確回應就算。"
+  },
+  {
+    day: "Day 13",
+    tool: "整合日",
+    title: "把三個系統串成一條生活鏈",
+    outcome: "做到提醒 -> 任務 -> 記錄 的簡單串接。",
+    minimum: "先用人工半自動也可以，不必一步到位。"
+  },
+  {
+    day: "Day 14",
+    tool: "回顧與定版",
+    title: "決定你接下來只長期保留哪 3 個流程",
+    outcome: "留下最有感的 3 個流程，刪掉多餘想法。",
+    minimum: "只保留你會真的持續做的。"
+  }
+];
 
 const els = {
   sourceList: document.querySelector("#source-list"),
@@ -30,13 +198,17 @@ const els = {
   resultMeta: document.querySelector("#result-meta"),
   translateAllButton: document.querySelector("#translate-all-button"),
   perSourceLimit: document.querySelector("#per-source-limit"),
-  perSourceValue: document.querySelector("#per-source-value")
+  perSourceValue: document.querySelector("#per-source-value"),
+  recommendGrid: document.querySelector("#recommend-grid"),
+  planGrid: document.querySelector("#plan-grid")
 };
 
 boot();
 
 async function boot() {
   bindEvents();
+  renderRecommendations();
+  renderLearningPlan();
   await loadMeta();
   await loadSources();
   await crawl();
@@ -55,7 +227,7 @@ function bindEvents() {
   });
 
   els.resetKeywords.addEventListener("click", () => {
-    state.keywords = ["gemini", "claude code", "mcp", "api", "workflow"];
+    state.keywords = ["gemini cli", "claude code", "setup", "config", "example"];
     renderKeywords();
   });
 
@@ -73,7 +245,7 @@ function bindEvents() {
       url,
       type: inferType(url),
       kind: "custom",
-      description: "你自訂的 Gemini / Claude Code 相關來源"
+      description: "你自訂的 GitHub repo / 教學 / 文件來源"
     };
 
     state.customSources.push(source);
@@ -219,6 +391,46 @@ function renderAccessUrls() {
           <span class="tiny">${escapeHtml(item.label)}</span>
           <a href="${escapeAttribute(item.url)}" target="_blank" rel="noreferrer">${escapeHtml(item.url)}</a>
         </div>
+      `
+    )
+    .join("");
+}
+
+function renderRecommendations() {
+  els.recommendGrid.innerHTML = RECOMMENDATIONS
+    .map(
+      (item, index) => `
+        <article class="recommend-card ${index < 3 ? "priority" : ""}">
+          <div class="meta-row">
+            <span class="tiny">${escapeHtml(item.tier)}</span>
+            <span class="tiny">Top ${index + 1}</span>
+          </div>
+          <h3>${escapeHtml(item.name)}</h3>
+          <p>${escapeHtml(item.fit)}</p>
+          <p class="recommend-note">${escapeHtml(item.note)}</p>
+          <div class="tag-row">
+            <span class="tag">${escapeHtml(item.stack)}</span>
+          </div>
+          <a class="recommend-link" href="${escapeAttribute(item.url)}" target="_blank" rel="noreferrer">打開 GitHub</a>
+        </article>
+      `
+    )
+    .join("");
+}
+
+function renderLearningPlan() {
+  els.planGrid.innerHTML = LEARNING_PLAN
+    .map(
+      (item, index) => `
+        <article class="plan-card ${index < 3 ? "priority" : ""}">
+          <div class="meta-row">
+            <span class="tiny">${escapeHtml(item.day)}</span>
+            <span class="tiny">${escapeHtml(item.tool)}</span>
+          </div>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p><strong>完成目標：</strong>${escapeHtml(item.outcome)}</p>
+          <p class="plan-minimum"><strong>最低完成線：</strong>${escapeHtml(item.minimum)}</p>
+        </article>
       `
     )
     .join("");

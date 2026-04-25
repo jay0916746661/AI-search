@@ -13,6 +13,38 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const DEFAULT_SOURCES = [
   {
+    id: "gemini-cli-repo",
+    name: "GitHub: Gemini CLI",
+    type: "single",
+    url: "https://github.com/google-gemini/gemini-cli",
+    kind: "repo",
+    description: "可直接安裝使用的 Gemini CLI 開源專案"
+  },
+  {
+    id: "mcp-servers-repo",
+    name: "GitHub: MCP Servers",
+    type: "single",
+    url: "https://github.com/modelcontextprotocol/servers",
+    kind: "repo",
+    description: "官方 MCP server 範例與可直接接入的伺服器"
+  },
+  {
+    id: "awesome-claude-code-repo",
+    name: "GitHub: Awesome Claude Code",
+    type: "single",
+    url: "https://github.com/subinium/awesome-claude-code",
+    kind: "repo",
+    description: "Claude Code 工具、技能、MCP 與工作流集合"
+  },
+  {
+    id: "claude-code-settings-repo",
+    name: "GitHub: Claude Code Settings",
+    type: "single",
+    url: "https://github.com/feiskyer/claude-code-settings",
+    kind: "repo",
+    description: "現成可用的 Claude Code 設定、commands、agents"
+  },
+  {
     id: "claude-code-overview",
     name: "Claude Code Overview",
     type: "single",
@@ -29,20 +61,20 @@ const DEFAULT_SOURCES = [
     description: "Claude Code 安裝、登入與快速開始"
   },
   {
-    id: "claude-code-product",
-    name: "Claude Code Product",
+    id: "claude-code-settings",
+    name: "Claude Code Settings",
     type: "single",
-    url: "https://www.anthropic.com/product/claude-code",
+    url: "https://docs.anthropic.com/en/docs/claude-code/settings",
     kind: "docs",
-    description: "Claude Code 產品頁與工作流介紹"
+    description: "Claude Code 設定檔、config 指令與環境變數"
   },
   {
-    id: "gemini-api-reference",
-    name: "Gemini API Reference",
+    id: "gemini-quickstart",
+    name: "Gemini API Quickstart",
     type: "single",
-    url: "https://ai.google.dev/api",
+    url: "https://ai.google.dev/gemini-api/docs/quickstart",
     kind: "docs",
-    description: "Gemini API 官方參考文件"
+    description: "Gemini API 安裝、金鑰與第一個請求"
   },
   {
     id: "gemini-live-api",
@@ -53,44 +85,12 @@ const DEFAULT_SOURCES = [
     description: "Gemini 即時互動 API 教學"
   },
   {
-    id: "google-dev-blog",
-    name: "Google Developers Blog",
-    type: "html",
-    url: "https://blog.google/technology/developers/",
-    kind: "product",
-    description: "Gemini API、agent 與開發者功能更新"
-  },
-  {
-    id: "anthropic-news",
-    name: "Anthropic News",
-    type: "html",
-    url: "https://www.anthropic.com/news",
-    kind: "safety",
-    description: "模型研究、政策、安全與企業應用"
-  },
-  {
-    id: "youtube-ai-explained",
-    name: "YouTube: AI Explained",
-    type: "youtube",
-    url: "https://www.youtube.com/@aiexplained-official",
-    kind: "video",
-    description: "Gemini、Claude 與開發工作流解析"
-  },
-  {
-    id: "arxiv-agents",
-    name: "arXiv Agent Search",
-    type: "atom",
-    url: "https://export.arxiv.org/api/query?search_query=all:agentic+AND+all:llm&start=0&max_results=8&sortBy=submittedDate&sortOrder=descending",
-    kind: "paper",
-    description: "Agent、tool use、workflow 相關論文"
-  },
-  {
-    id: "arxiv-coding-agents",
-    name: "arXiv Coding Agent Search",
-    type: "atom",
-    url: "https://export.arxiv.org/api/query?search_query=all:%22coding+agent%22+OR+all:%22software+engineering%22+AND+all:llm&start=0&max_results=8&sortBy=submittedDate&sortOrder=descending",
-    kind: "paper",
-    description: "程式代理、開發工作流與工程實務"
+    id: "gemini-api-reference",
+    name: "Gemini API Reference",
+    type: "single",
+    url: "https://ai.google.dev/api",
+    kind: "docs",
+    description: "Gemini API 端點、語法與參數參考"
   }
 ];
 
@@ -405,7 +405,20 @@ async function parseFeed(xml, source, limit, keywords) {
 function parseSinglePage(html, source, keywords) {
   const $ = cheerio.load(html);
   $("script, style, noscript, nav, aside, footer, svg, button").remove();
+  const readmeText = cleanText(
+    $("article.markdown-body, article.entry-content, #readme, #repo-content-pjax-container")
+      .first()
+      .text()
+  );
+  const metaTitle = cleanText(
+    $('meta[property="og:title"]').attr("content") ||
+    $('meta[name="twitter:title"]').attr("content") ||
+    ""
+  );
+  const githubRepoTitle = cleanText($("strong[itemprop='name'] a").first().text());
   const title = normalizeTitle(
+    githubRepoTitle ||
+    metaTitle ||
     cleanText($("h1").first().text()) ||
     cleanText($("title").first().text()) ||
     source.name
@@ -416,7 +429,10 @@ function parseSinglePage(html, source, keywords) {
       .get()
       .join(" ")
   );
-  const bodyText = focusedText || cleanText($("main").text() || $("article").text() || $("body").text());
+  const bodyText =
+    readmeText ||
+    focusedText ||
+    cleanText($("main").text() || $("article").text() || $("body").text());
   const summary = summarizeText(bodyText, keywords) || bodyText.slice(0, 320);
   const date = findDateText(bodyText) || "";
 
@@ -565,6 +581,7 @@ function scoreItem(item) {
   let score = 10;
 
   const kindBoost = {
+    repo: 9,
     research: 5,
     paper: 6,
     safety: 4,
@@ -582,8 +599,11 @@ function scoreItem(item) {
   }
 
   const insightTerms = [
-    "research", "paper", "study", "benchmark", "agent", "evaluation", "dataset",
-    "reasoning", "inference", "training", "open source", "release", "safety"
+    "install", "installation", "quickstart", "setup", "config", "settings", "example",
+    "examples", "syntax", "command", "cli", "github", "repository", "template",
+    "boilerplate", "starter", "mcp", "sdk", "api", "workflow", "research", "paper",
+    "study", "benchmark", "agent", "evaluation", "dataset", "reasoning", "inference",
+    "training", "open source", "release", "safety"
   ];
 
   for (const term of insightTerms) {
@@ -615,6 +635,13 @@ function extractTags(text, source, keywords) {
     ["gemini", "Gemini"],
     ["mcp", "MCP"],
     ["workflow", "Workflow"],
+    ["install", "Install"],
+    ["setup", "Setup"],
+    ["settings", "Settings"],
+    ["config", "Config"],
+    ["example", "Example"],
+    ["github", "GitHub"],
+    ["repository", "Repository"],
     ["quickstart", "Quickstart"],
     ["getting started", "Getting Started"],
     ["api", "API"],
